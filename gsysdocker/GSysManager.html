@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GSystem Manager | مركـز التحكم</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Noto+Sans+Arabic:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.5);
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', 'Noto Sans Arabic', sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
+            padding: 2rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #6366f1, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(99, 102, 241, 0.4);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            background: var(--text-muted);
+            box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+            transition: all 0.5s ease;
+        }
+
+        .status-online {
+            background: var(--success);
+            box-shadow: 0 0 10px var(--success);
+        }
+
+        .status-offline {
+            background: var(--danger);
+            box-shadow: 0 0 10px var(--danger);
+        }
+
+        .status-loading {
+            background: var(--warning);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.875rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #4f46e5;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text);
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--text);
+        }
+
+        .stats-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .stats-val {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        footer {
+            margin-top: 3rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 1s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-local {
+            background: rgba(99, 102, 241, 0.2);
+            color: #818cf8;
+        }
+
+        .badge-online {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+
+        #toast-container {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            z-index: 1000;
+        }
+
+        .toast {
+            background: #1e293b;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-right: 4px solid var(--primary);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body class="fade-in">
+
+    <div id="toast-container"></div>
+
+    <div class="container">
+        <header>
+            <h1>GSystem Manager</h1>
+            <p>نظام التوجيه الرقمي - وحدة التحكم والمراقبة</p>
+        </header>
+
+        <div class="grid">
+            <!-- Local Environment -->
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <h2>
+                        <span class="status-indicator" id="local-status"></span>
+                        البيئة المحلية
+                    </h2>
+                    <span class="badge badge-local">Localhost</span>
+                </div>
+
+                <div class="stats-item">
+                    <span>الواجهة الأمامية:</span>
+                    <span class="stats-val" id="frontend-status-text">جاري الفحص...</span>
+                </div>
+                <div class="stats-item">
+                    <span>الخادم الخلفي:</span>
+                    <span class="stats-val" id="backend-status-text">جاري الفحص...</span>
+                </div>
+                <div class="stats-item" style="margin-bottom: 2rem;">
+                    <span>قاعدة البيانات:</span>
+                    <span class="stats-val" id="db-status-text">جاري الفحص...</span>
+                </div>
+
+                <div class="btn-group">
+                    <button onclick="runLocal()" class="btn btn-primary">
+                        🚀 تشغيل النظام محلياً
+                    </button>
+                    <a href="http://localhost:5174" target="_blank" class="btn btn-outline" id="local-link">
+                        🔗 فتح الموقع المحلي
+                    </a>
+                </div>
+            </div>
+
+            <!-- Online Environment -->
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <h2>
+                        <span class="status-indicator" id="online-status"></span>
+                        البيئة السحابية
+                    </h2>
+                    <span class="badge badge-online">Netlify</span>
+                </div>
+
+                <p style="color: var(--text-muted); margin-bottom: 1rem; font-size: 0.9rem;">
+                    النسخة المنشورة على الإنترنت للاختبار الخارجي.
+                </p>
+
+                <div class="stats-item">
+                    <span>التوفر:</span>
+                    <span class="stats-val" id="online-check-text">جاري الفحص...</span>
+                </div>
+                <div class="stats-item" style="margin-bottom: 4.5rem;">
+                    <span>الموقع:</span>
+                    <span class="stats-val">gsysonline.netlify.app</span>
+                </div>
+
+                <div class="btn-group">
+                    <a href="https://gsysonline.netlify.app" target="_blank" class="btn btn-primary">
+                        🌐 الانتقال للموقع أونلاين
+                    </a>
+                    <button onclick="checkHealth()" class="btn btn-outline">
+                        🔄 تحديث الحالة
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documentation Card -->
+        <div class="card" style="grid-column: 1 / -1;">
+            <h2>🛠️ أدوات المساعدة والاستكشاف</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div class="btn-group">
+                    <button onclick="copyToClipboard('npm run build')" class="btn btn-outline"
+                        style="font-size: 0.8rem;">
+                        📋 نسخ أمر البناء (Build)
+                    </button>
+                </div>
+                <div class="btn-group">
+                    <button onclick="showToast('سيتم إضافة أدوات الاختبار قريباً')" class="btn btn-outline"
+                        style="font-size: 0.8rem;">
+                        🧪 اختبارات الأمان
+                    </button>
+                </div>
+                <div class="btn-group">
+                    <button onclick="window.open('https://github.com/basharalameed/gsysyonline', '_blank')"
+                        class="btn btn-outline" style="font-size: 0.8rem;">
+                        🐙 GitHub Repository
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2026 GSystem - جميع الحقوق محفوظة لـ Bashar Al-Ameed</p>
+        </footer>
+    </div>
+
+    <script>
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerText = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text);
+            showToast('تم النسخ: ' + text);
+        }
+
+        let detectedFrontendPort = 5173;
+
+        async function checkHealth() {
+            const feStatus = document.getElementById('local-status');
+            const feText = document.getElementById('frontend-status-text');
+            const beText = document.getElementById('backend-status-text');
+            const dbText = document.getElementById('db-status-text');
+            const onlineStatus = document.getElementById('online-status');
+            const onlineText = document.getElementById('online-check-text');
+            const localLink = document.getElementById('local-link');
+
+            feText.innerHTML = '<span class="status-loading">جاري الفحص...</span>';
+            beText.innerHTML = '<span class="status-loading">جاري الفحص...</span>';
+
+            // Try to detect frontend port (5173 or 5174)
+            const portsToTry = [5173, 5174];
+            let feConnected = false;
+
+            for (const port of portsToTry) {
+                try {
+                    const response = await fetch(`http://localhost:${port}`, { mode: 'no-cors' });
+                    feConnected = true;
+                    detectedFrontendPort = port;
+                    localLink.href = `http://localhost:${port}`;
+                    break;
+                } catch (e) { continue; }
+            }
+
+            if (feConnected) {
+                feText.innerHTML = `<span style="color: var(--success)">متصل (Port ${detectedFrontendPort}) ✅</span>`;
+                feStatus.className = 'status-indicator status-online';
+            } else {
+                feText.innerHTML = '<span style="color: var(--danger)">غير متصل ❌</span>';
+                feStatus.className = 'status-indicator status-offline';
+            }
+
+            // Local Backend Check
+            try {
+                const response = await fetch('http://localhost:5000/api/health', { timeout: 2000 });
+                const data = await response.json();
+                beText.innerHTML = '<span style="color: var(--success)">يعمل ✅</span>';
+                dbText.innerHTML = data.database === 'connected' ?
+                    '<span style="color: var(--success)">متصلة ✅</span>' :
+                    '<span style="color: var(--danger)">خطأ ❌</span>';
+            } catch (e) {
+                beText.innerHTML = '<span style="color: var(--danger)">متوقفة ❌</span>';
+                dbText.innerHTML = '<span style="color: var(--text-muted)">غير متاح</span>';
+            }
+
+            // Online Check
+            try {
+                const response = await fetch('https://gsysonline.netlify.app', { mode: 'no-cors' });
+                onlineText.innerHTML = '<span style="color: var(--success)">متاح ✅</span>';
+                onlineStatus.className = 'status-indicator status-online';
+            } catch (e) {
+                onlineText.innerHTML = '<span style="color: var(--danger)">غير متاح ❌</span>';
+                onlineStatus.className = 'status-indicator status-offline';
+            }
+        }
+
+        async function runLocal() {
+            showToast('جاري تشغيل النظام... يرجى الانتظار');
+            try {
+                const response = await fetch('/api/run-local');
+                const data = await response.json();
+                if (data.success) {
+                    showToast('تم تشغيل النظام في نافذة جديدة ✅');
+                } else {
+                    showToast('خطأ في التشغيل: ' + data.message);
+                }
+            } catch (e) {
+                showToast('خطأ: تأكد من تشغيل خادم المدير (manager.js)');
+                console.error(e);
+            }
+        }
+
+        // Initial check
+        checkHealth();
+        // Periodic check every 30s
+        setInterval(checkHealth, 30000);
+    </script>
+</body>
+
+</html>
